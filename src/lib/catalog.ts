@@ -24,7 +24,6 @@ export const PHOTOS = {
 } as const;
 
 export const PAY = {
-  recipient: process.env.NEXT_PUBLIC_PAY_RECIPIENT_NAME || "[NOM DU BÉNÉFICIAIRE]",
   orange: process.env.NEXT_PUBLIC_PAY_ORANGE_NUMBER || "",
   mtn: process.env.NEXT_PUBLIC_PAY_MTN_NUMBER || "",
 };

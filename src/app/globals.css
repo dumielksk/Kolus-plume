@@ -157,3 +157,10 @@ mark.w1 { background: transparent; border-bottom: 2px dotted var(--orange); }
 .status.rejected { background: #fbe4df; color: #7d2412; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Pages légales */
+.legal h2 { font-family: var(--sans); font-size: 19px; font-weight: 600; margin: 32px 0 8px; }
+.legal p, .legal li { font-size: 16px; line-height: 1.65; }
+.legal ul { padding-left: 20px; }
+.legal li { margin-bottom: 6px; }
+.legal a { overflow-wrap: anywhere; }

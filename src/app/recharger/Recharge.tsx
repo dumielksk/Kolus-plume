@@ -70,9 +70,10 @@ export default function Recharge({ initialPack }: { initialPack?: string }) {
           ))}
         </div>
         <div className="notice info">
-          Envoyez <strong>{gnf(chosen.amount)}</strong> par {OPERATOR_NAME[operator]} au <strong>{number}</strong> ({PAY.recipient}). Gardez le SMS de confirmation : il contient l&apos;identifiant de la transaction.
+          Envoyez <strong>{gnf(chosen.amount)}</strong> par {OPERATOR_NAME[operator]} au <strong>{number}</strong>. Gardez le SMS de confirmation : il contient l&apos;identifiant de la transaction.
         </div>
-        <p className="small" style={{ margin: "10px 0 0" }}>Ne communiquez jamais votre code secret, à personne, même à KOLUS Plume.</p>
+        <p className="small" style={{ margin: "10px 0 0" }}>Le nom affiché lors du transfert est celui du titulaire du compte marchand KOLUS.</p>
+        <p className="small" style={{ margin: "6px 0 0" }}>Ne communiquez jamais votre code secret, à personne, même à KOLUS Plume.</p>
       </fieldset>
 
       <fieldset className="card" style={{ padding: 22, margin: 0 }}>

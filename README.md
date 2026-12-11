@@ -36,11 +36,14 @@ Sur console.anthropic.com : ajoutez un moyen de paiement et du crédit, puis cr�
 ### 3. Google (connexion « Continuer avec Google »)
 Dans Google Cloud Console, créez un identifiant OAuth de type *Application Web* avec comme URI de redirection l'adresse de rappel indiquée par Supabase dans le réglage du fournisseur Google. Copiez l'ID et le secret dans Supabase.
 
-### 4. Vercel
-1. Importez le dépôt GitHub dans Vercel.
-2. Dans **Settings > Environment Variables**, ajoutez les variables de `.env.example` avec vos vraies valeurs. Ne les envoyez jamais par message.
-3. Déployez, puis branchez votre nom de domaine dans **Settings > Domains**.
-4. Le plan Hobby interdit l'usage commercial : passez au plan Pro avant d'encaisser.
+### 4. Netlify
+1. Le site est hébergé sur Netlify (projet `kolus-plume`), plan gratuit, usage commercial autorisé.
+2. Dans **Project configuration > Environment variables**, ajoutez les variables de `.env.example` avec vos vraies valeurs. Ne les envoyez jamais par message.
+3. **Forms** : activez la détection des formulaires (le formulaire de contact `/contact` en dépend), puis, dans **Forms > Notifications**, faites envoyer les messages vers votre boîte e-mail. Cette adresse reste privée : elle n'apparaît jamais sur le site.
+4. Branchez plus tard votre nom de domaine dans **Domain management**.
+
+### Anonymat de l'éditeur
+Le site ne doit afficher aucun nom de personne. Il présente l'éditeur comme « KOLUS ». Restent hors du code : le nom du titulaire du compte Orange Money (visible par le payeur au moment du transfert), l'expéditeur des e-mails de connexion Supabase (à régler dans **Authentication > Emails**) et le nom de l'application dans l'écran de consentement Google (à régler sur « KOLUS Plume » dans Google Cloud). Gardez ce dépôt privé.
 
 ### 5. Devenir administrateur
 Connectez-vous une première fois sur le site, puis dans le SQL Editor de Supabase :

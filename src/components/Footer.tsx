@@ -12,7 +12,7 @@ export default function Footer({ withCredits = false }: { withCredits?: boolean 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
           <Link href="/cgu">Conditions d&apos;utilisation</Link>
           <Link href="/confidentialite">Confidentialité</Link>
-          {process.env.NEXT_PUBLIC_CONTACT_EMAIL && <span>Contact : {process.env.NEXT_PUBLIC_CONTACT_EMAIL}</span>}
+          <Link href="/contact">Contact</Link>
         </div>
       </div>
       {withCredits && (
