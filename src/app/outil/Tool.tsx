@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { analyse, verdict, type Range } from "@/lib/detector";
 import { REGISTERS, type RegisterId } from "@/lib/prompt";
-import { countWords, creditsFor } from "@/lib/text";
+import { countWords, creditsFor, MAX_WORDS_PER_REQUEST } from "@/lib/text";
 import type { Verification } from "@/lib/verify";
 import { downloadDocx, readFile } from "./importFile";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -107,6 +107,7 @@ export default function Tool({ signedIn, initialCredits }: { signedIn: boolean; 
 
   const after = result ? analyse(result.text) : null;
   const notEnough = signedIn && credits !== null && credits < cost;
+  const tooLong = words > MAX_WORDS_PER_REQUEST;
 
   return (
     <>
@@ -127,7 +128,7 @@ export default function Tool({ signedIn, initialCredits }: { signedIn: boolean; 
                     <option key={id} value={id}>{REGISTERS[id].label}</option>
                   ))}
                 </select>
-                <input ref={fileRef} type="file" hidden accept=".docx,.pdf,.txt,.md" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+                <input ref={fileRef} type="file" hidden accept=".docx,.doc,.pdf,.txt,.md" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
                 <button type="button" className="chip" onClick={() => fileRef.current?.click()}>Importer Word ou PDF</button>
                 {text && <button type="button" className="chip" onClick={() => { setText(""); setResult(null); }}>Effacer</button>}
               </div>
@@ -145,13 +146,14 @@ export default function Tool({ signedIn, initialCredits }: { signedIn: boolean; 
             <summary style={{ fontSize: 15 }}>Ajouter un échantillon de votre style (facultatif)</summary>
             <textarea className="editor" style={{ minHeight: 110, padding: 12, fontSize: 16, border: "1px solid #c9d6cf", borderRadius: 8, marginTop: 10 }} value={style} onChange={(e) => setStyle(e.target.value)} placeholder="Collez un ou deux paragraphes que vous avez écrits seul." />
           </details>
+          {tooLong && <p className="notice info" style={{ margin: "0 18px 12px" }}>Au-delà de {MAX_WORDS_PER_REQUEST.toLocaleString("fr-FR")} mots, réécrivez le document en plusieurs parties (par chapitre, par exemple).</p>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", padding: "16px 18px", borderTop: "1px solid #e8eeea", background: "#fafbfa" }}>
             <span className="small">Vos textes ne sont pas conservés.</span>
             {signedIn ? (
               notEnough ? (
                 <Link href="/recharger" className="btn primary">Recharger pour réécrire ({cost} crédits)</Link>
               ) : (
-                <button type="button" className="btn primary" onClick={rewrite} disabled={busy || words < 5}>
+                <button type="button" className="btn primary" onClick={rewrite} disabled={busy || words < 5 || tooLong}>
                   {busy ? "Réécriture en cours…" : `Réécrire pour ${cost} crédit${cost > 1 ? "s" : ""}`}
                 </button>
               )

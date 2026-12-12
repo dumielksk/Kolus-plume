@@ -1,13 +1,31 @@
 "use client";
 
 /** Lit un fichier Word, PDF ou texte dans le navigateur. Rien n'est envoyé au serveur. */
+const MAX_BYTES = 15 * 1024 * 1024;
+
 export async function readFile(file: File): Promise<string> {
   const name = file.name.toLowerCase();
+  if (file.size > MAX_BYTES) throw new Error("Fichier trop lourd (plus de 15 Mo). Enregistrez-le sans images ou copiez-collez le texte.");
+  if (name.endsWith(".doc")) throw new Error("L'ancien format Word (.doc) n'est pas lu. Dans Word, faites « Enregistrer sous » au format .docx, puis réimportez.");
+  try {
+    return await readKnown(file, name);
+  } catch (e) {
+    if (e instanceof Error && /^(Ce PDF|Format|Ce fichier Word)/.test(e.message)) throw e;
+    if (e && typeof e === "object" && "name" in e && (e as { name: string }).name === "PasswordException") {
+      throw new Error("Ce PDF est protégé par un mot de passe. Retirez la protection puis réimportez.");
+    }
+    throw new Error("Ce fichier n'a pas pu être lu. Il est peut-être abîmé : ouvrez-le, enregistrez-le à nouveau, ou copiez-collez le texte.");
+  }
+}
+
+async function readKnown(file: File, name: string): Promise<string> {
   if (name.endsWith(".txt") || name.endsWith(".md") || file.type === "text/plain") return await file.text();
   if (name.endsWith(".docx")) {
     const mammoth = await import("mammoth/mammoth.browser");
     const r = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-    return r.value.replace(/\n{3,}/g, "\n\n").trim();
+    const t = r.value.replace(/\n{3,}/g, "\n\n").trim();
+    if (!t) throw new Error("Ce fichier Word ne contient pas de texte.");
+    return t;
   }
   if (name.endsWith(".pdf")) {
     const pdfjs = await import("pdfjs-dist");
