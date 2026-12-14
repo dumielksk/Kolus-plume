@@ -35,3 +35,17 @@ test("crédits et découpage", () => {
   assert.equal(countWords(long), 3000);
   assert.equal(chunk(long, 1200).length, 3);
 });
+
+test("le détecteur ne pénalise pas un texte médical sobre ni une lettre de motivation classique", () => {
+  const med = analyse("Nous avons inclus 214 patients admis aux urgences entre janvier et juin 2025. L'âge moyen était de 41 ans. La douleur thoracique était le premier motif de consultation (32 %). Le délai moyen de prise en charge a été de 47 minutes, avec de fortes variations selon l'heure d'arrivée. La nuit, un seul médecin assurait la garde.");
+  const lettre = analyse("Madame, Monsieur, je me permets de vous adresser ma candidature au poste de médecin coordinateur. J'ai travaillé deux ans aux urgences. J'y ai appris à trier vite et à travailler avec peu de moyens. Veuillez agréer mes salutations distinguées.");
+  assert.ok(med.score < 25, `médical ${med.score}`);
+  assert.ok(lettre.score < 25, `lettre ${lettre.score}`);
+});
+
+test("le détecteur repère un paragraphe administratif gonflé", () => {
+  const a = analyse("Au cœur des enjeux actuels, la formation des soignants constitue un levier essentiel. Force est de constater que les défis sont nombreux. Par ailleurs, il convient de souligner que cette démarche s'inscrit dans une dynamique globale, témoignant d'une volonté forte. N'hésitez pas à me contacter !");
+  assert.ok(a.score >= 75, `score ${a.score}`);
+  const kinds = new Set(a.ranges.map((r) => r.n));
+  for (const k of ["Formule pseudo-profonde", "Reste de chatbot", "Verbe allongé"]) assert.ok(kinds.has(k), `manque : ${k}`);
+});
